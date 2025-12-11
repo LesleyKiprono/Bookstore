@@ -1,11 +1,21 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+import os
+import json
+import threading
 
 app = Flask(__name__)
 CORS(app)
 
-# In-memory film database
-films = [
+# Persistent storage setup
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+DATA_DIR = os.path.join(ROOT, 'data')
+os.makedirs(DATA_DIR, exist_ok=True)
+DATA_FILE = os.path.join(DATA_DIR, 'films.json')
+LOCK = threading.Lock()
+
+# Default films (will be written to disk on first run)
+DEFAULT_FILMS = [
     {
         "id": 1,
         "title": "The Shawshank Redemption",
@@ -38,156 +48,109 @@ films = [
         "description": "When the menace known as the Joker wreaks havoc on Gotham, Batman must accept one of the greatest tests.",
         "duration": 152,
         "cast": ["Christian Bale", "Heath Ledger"]
-    },
-    {
-        "id": 4,
-        "title": "Pulp Fiction",
-        "director": "Quentin Tarantino",
-        "year": 1994,
-        "genre": ["Crime", "Drama"],
-        "rating": 8.9,
-        "description": "The lives of two mob hitmen, a boxer, a gangster and his wife intertwine in four tales of violence and redemption.",
-        "duration": 154,
-        "cast": ["John Travolta", "Uma Thurman", "Samuel L. Jackson"]
-    },
-    {
-        "id": 5,
-        "title": "Forrest Gump",
-        "director": "Robert Zemeckis",
-        "year": 1994,
-        "genre": ["Drama", "Romance"],
-        "rating": 8.8,
-        "description": "The presidencies of Kennedy and Johnson unfold through the perspective of an Alabama man with an IQ of 75.",
-        "duration": 142,
-        "cast": ["Tom Hanks", "Sally Field", "Gary Sinise"]
-    },
-    {
-        "id": 6,
-        "title": "Inception",
-        "director": "Christopher Nolan",
-        "year": 2010,
-        "genre": ["Action", "Sci-Fi", "Thriller"],
-        "rating": 8.8,
-        "description": "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea.",
-        "duration": 148,
-        "cast": ["Leonardo DiCaprio", "Marion Cotillard", "Ellen Page"]
-    },
-    {
-        "id": 7,
-        "title": "The Matrix",
-        "director": "Lana Wachowski, Lilly Wachowski",
-        "year": 1999,
-        "genre": ["Action", "Sci-Fi"],
-        "rating": 8.7,
-        "description": "A computer hacker learns from mysterious rebels about the true nature of reality and his role in the war against its controllers.",
-        "duration": 136,
-        "cast": ["Keanu Reeves", "Laurence Fishburne", "Carrie-Anne Moss"]
-    },
-    {
-        "id": 8,
-        "title": "Interstellar",
-        "director": "Christopher Nolan",
-        "year": 2014,
-        "genre": ["Adventure", "Drama", "Sci-Fi"],
-        "rating": 8.6,
-        "description": "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.",
-        "duration": 169,
-        "cast": ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain"]
     }
 ]
 
-next_id = len(films) + 1
+
+def load_films():
+    with LOCK:
+        if not os.path.exists(DATA_FILE):
+            save_films(DEFAULT_FILMS)
+            return list(DEFAULT_FILMS)
+        try:
+            with open(DATA_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception:
+            # if corrupted, restore defaults
+            save_films(DEFAULT_FILMS)
+            return list(DEFAULT_FILMS)
+
+
+def save_films(films):
+    with LOCK:
+        tmp = DATA_FILE + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(films, f, indent=2, ensure_ascii=False)
+        os.replace(tmp, DATA_FILE)
+
+
+def next_id(films):
+    if not films:
+        return 1
+    return max(f['id'] for f in films) + 1
+
 
 # ==================== Routes ====================
 
-# Get all films (API)
+
 @app.route('/api/films', methods=['GET'])
 def get_films():
+    """List all films. Optional query param: name=<exact name> to search exact match."""
+    name = request.args.get('name')
+    films = load_films()
+    if name:
+        result = [f for f in films if f.get('title') == name]
+        return jsonify(result)
     return jsonify(films)
 
-# Get film by ID (API)
+
 @app.route('/api/films/<int:film_id>', methods=['GET'])
 def get_film(film_id):
+    films = load_films()
     film = next((f for f in films if f['id'] == film_id), None)
     if not film:
-        return jsonify({"message": "Film not found"}), 404
+        return jsonify({'message': 'Film not found'}), 404
     return jsonify(film)
 
-# Get films by genre (API)
-@app.route('/api/films/genre/<genre>', methods=['GET'])
-def get_films_by_genre(genre):
-    genre_films = [f for f in films if genre.lower() in [g.lower() for g in f['genre']]]
-    return jsonify(genre_films)
 
-# Create new film (API)
+@app.route('/api/films/category/<category>', methods=['GET'])
+def films_by_category(category):
+    # since this is film-only library, we return all films when category==Film, else empty list
+    if category.lower() != 'film':
+        return jsonify([])
+    return jsonify(load_films())
+
+
 @app.route('/api/films', methods=['POST'])
 def create_film():
-    global next_id
-    data = request.get_json()
-    
+    data = request.get_json() or {}
     if not data.get('title') or not data.get('director'):
-        return jsonify({"message": "Title and director are required"}), 400
-    
-    new_film = {
-        "id": next_id,
-        "title": data.get('title'),
-        "director": data.get('director'),
-        "year": data.get('year', 0),
-        "genre": data.get('genre', []),
-        "rating": data.get('rating', 0),
-        "description": data.get('description', ''),
-        "duration": data.get('duration', 0),
-        "cast": data.get('cast', [])
+        return jsonify({'message': 'title and director required'}), 400
+    films = load_films()
+    film = {
+        'id': next_id(films),
+        'title': data.get('title'),
+        'director': data.get('director'),
+        'year': data.get('year', 0),
+        'genre': data.get('genre', []),
+        'rating': data.get('rating', 0),
+        'description': data.get('description', ''),
+        'duration': data.get('duration', 0),
+        'cast': data.get('cast', [])
     }
-    
-    films.append(new_film)
-    next_id += 1
-    return jsonify(new_film), 201
+    films.append(film)
+    save_films(films)
+    return jsonify(film), 201
 
-# Update film (API)
-@app.route('/api/films/<int:film_id>', methods=['PUT'])
-def update_film(film_id):
-    film = next((f for f in films if f['id'] == film_id), None)
-    if not film:
-        return jsonify({"message": "Film not found"}), 404
-    
-    data = request.get_json()
-    
-    if 'title' in data:
-        film['title'] = data['title']
-    if 'director' in data:
-        film['director'] = data['director']
-    if 'year' in data:
-        film['year'] = data['year']
-    if 'genre' in data:
-        film['genre'] = data['genre']
-    if 'rating' in data:
-        film['rating'] = data['rating']
-    if 'description' in data:
-        film['description'] = data['description']
-    if 'duration' in data:
-        film['duration'] = data['duration']
-    if 'cast' in data:
-        film['cast'] = data['cast']
-    
-    return jsonify(film)
 
-# Delete film (API)
 @app.route('/api/films/<int:film_id>', methods=['DELETE'])
 def delete_film(film_id):
-    global films
+    films = load_films()
     film = next((f for f in films if f['id'] == film_id), None)
     if not film:
-        return jsonify({"message": "Film not found"}), 404
-    
+        return jsonify({'message': 'Film not found'}), 404
     films = [f for f in films if f['id'] != film_id]
-    return jsonify(film)
+    save_films(films)
+    return jsonify({'message': 'deleted'})
 
-# Health check (API)
+
 @app.route('/api/health', methods=['GET'])
 def health_check():
-    return jsonify({"status": "Backend is running!"})
+    return jsonify({'status': 'Backend is running!'})
+
 
 if __name__ == '__main__':
-    print("🎬 Film Library API running on http://localhost:5000")
-    app.run(debug=True, port=5000)
+    print('Film Library API (persistent) running on http://localhost:5000')
+    # Run without the reloader to avoid forked child processes that can interfere
+    # with background process management in this environment.
+    app.run(host='127.0.0.1', debug=False, port=5000)

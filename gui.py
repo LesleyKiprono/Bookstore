@@ -2,15 +2,14 @@ import sys
 import requests
 import json
 import time
-from PyQt5.QtWidgets import (
+from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QTableWidget, QTableWidgetItem, QLabel,
     QLineEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QListWidget,
     QListWidgetItem, QMessageBox, QTabWidget, QFormLayout, QProgressBar
 )
-from PyQt5.QtCore import Qt, QThread, pyqtSignal, QTimer
-from PyQt5.QtGui import QFont
-import time
+from PySide6.QtCore import Qt, QThread, Signal, QTimer
+from PySide6.QtGui import QFont
 
 # API Configuration
 API_BASE_URL = "http://localhost:5000/api"
@@ -207,11 +206,6 @@ class FilmLibraryApp(QMainWindow):
         self.rating_input.setSingleStep(0.1)
         form_layout.addRow("Rating (0-10):", self.rating_input)
         
-        self.description_input = QTextEdit()
-        self.description_input.setPlaceholderText("Film description")
-        self.description_input.setMaximumHeight(100)
-        form_layout.addRow("Description:", self.description_input)
-        
         # Genres
         genres_layout = QHBoxLayout()
         self.genre_input = QLineEdit()
@@ -226,19 +220,8 @@ class FilmLibraryApp(QMainWindow):
         self.genres_list.setMaximumHeight(80)
         form_layout.addRow("Genres:", self.genres_list)
         
-        # Cast
-        cast_layout = QHBoxLayout()
-        self.cast_input = QLineEdit()
-        self.cast_input.setPlaceholderText("e.g., Actor Name")
-        add_cast_btn = QPushButton("Add Actor")
-        add_cast_btn.clicked.connect(self.add_cast)
-        cast_layout.addWidget(self.cast_input)
-        cast_layout.addWidget(add_cast_btn)
-        form_layout.addRow("Add Cast:", cast_layout)
         
-        self.cast_list = QListWidget()
-        self.cast_list.setMaximumHeight(80)
-        form_layout.addRow("Cast:", self.cast_list)
+        # Cast removed for film-only GUI
         
         layout.addLayout(form_layout)
         layout.addStretch()
@@ -263,40 +246,28 @@ class FilmLibraryApp(QMainWindow):
             self.genre_input.clear()
     
     def add_cast(self):
-        actor = self.cast_input.text().strip()
-        if actor:
-            self.cast_list.addItem(actor)
-            self.cast_input.clear()
+        # removed: cast input handling (film-only)
+        return
     
     def load_films(self):
-        try:
-            response = requests.get(f"{API_BASE_URL}/films")
-            self.films = response.json()
-            self.display_films()
-        except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to load films: {str(e)}")
-        def load_films(self):
-            """Load films with retry logic"""
-            for attempt in range(MAX_RETRIES):
-                try:
-                    response = requests.get(f"{API_BASE_URL}/films", timeout=5)
-                    response.raise_for_status()
-                    self.films = response.json()
-                    self.display_films()
-                    return
-                except requests.exceptions.ConnectionError:
-                    if attempt < MAX_RETRIES - 1:
-                        time.sleep(RETRY_DELAY)
-                    else:
-                        QMessageBox.critical(
-                            self, 
-                            "Connection Error",
-                            f"Cannot connect to backend at {API_BASE_URL}\n\n"
-                            "Make sure to run: python app/app.py"
-                        )
-                except Exception as e:
-                    QMessageBox.critical(self, "Error", f"Failed to load films: {str(e)}")
-                    return
+        """Load films with retry logic"""
+        for attempt in range(MAX_RETRIES):
+            try:
+                response = requests.get(f"{API_BASE_URL}/films", timeout=5)
+                response.raise_for_status()
+                self.films = response.json()
+                self.display_films()
+                return
+            except requests.exceptions.RequestException:
+                if attempt < MAX_RETRIES - 1:
+                    time.sleep(RETRY_DELAY)
+                    continue
+                QMessageBox.critical(
+                    self,
+                    "Connection Error",
+                    f"Cannot connect to backend at {API_BASE_URL}\n\nMake sure to run: python app/app.py"
+                )
+                return
     
     def display_films(self):
         self.films_table.setRowCount(0)
@@ -324,16 +295,13 @@ class FilmLibraryApp(QMainWindow):
     def display_film_details(self):
         if not self.selected_film:
             return
-        
         details = f"""
         <b>Title:</b> {self.selected_film['title']}<br>
         <b>Director:</b> {self.selected_film['director']}<br>
         <b>Year:</b> {self.selected_film['year']}<br>
         <b>Duration:</b> {self.selected_film['duration']} minutes<br>
         <b>Rating:</b> {self.selected_film['rating']}/10<br>
-        <b>Genres:</b> {', '.join(self.selected_film['genre'])}<br>
-        <b>Cast:</b> {', '.join(self.selected_film['cast'])}<br><br>
-        <b>Description:</b><br>{self.selected_film['description']}
+        <b>Genres:</b> {', '.join(self.selected_film.get('genre', []))}
         """
         
         self.details_text.setHtml(details)
@@ -350,22 +318,15 @@ class FilmLibraryApp(QMainWindow):
         genres = []
         for i in range(self.genres_list.count()):
             genres.append(self.genres_list.item(i).text())
-        
-        # Collect cast
-        cast = []
-        for i in range(self.cast_list.count()):
-            cast.append(self.cast_list.item(i).text())
-        
         film_data = {
             "title": title,
             "director": director,
             "year": self.year_input.value(),
             "duration": self.duration_input.value(),
             "rating": self.rating_input.value(),
-            "description": self.description_input.toPlainText(),
             "genre": genres,
-            "cast": cast
         }
+        
         
         try:
             response = requests.post(f"{API_BASE_URL}/films", json=film_data)
@@ -400,11 +361,9 @@ class FilmLibraryApp(QMainWindow):
         self.year_input.setValue(2024)
         self.duration_input.setValue(0)
         self.rating_input.setValue(0)
-        self.description_input.clear()
         self.genres_list.clear()
-        self.cast_list.clear()
         self.genre_input.clear()
-        self.cast_input.clear()
+        
     
     def delete_film(self):
         if not self.selected_film:
@@ -420,20 +379,8 @@ class FilmLibraryApp(QMainWindow):
         
         if reply == QMessageBox.Yes:
             try:
-                response = requests.delete(f"{API_BASE_URL}/films/{self.selected_film['id']}")
-                if response.status_code == 200:
-                    QMessageBox.information(self, "Success", "Film deleted successfully!")
-                    self.load_films()
-                    self.selected_film = None
-                    self.details_text.clear()
-                else:
-                    QMessageBox.critical(self, "Error", "Failed to delete film!")
-            except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed to delete film: {str(e)}")
-        if reply == QMessageBox.Yes:
-            try:
                 response = requests.delete(
-                    f"{API_BASE_URL}/films/{self.selected_film['id']}", 
+                    f"{API_BASE_URL}/films/{self.selected_film['id']}",
                     timeout=5
                 )
                 if response.status_code == 200:
@@ -445,7 +392,7 @@ class FilmLibraryApp(QMainWindow):
                     QMessageBox.critical(self, "Error", "Failed to delete film!")
             except requests.exceptions.ConnectionError:
                 QMessageBox.critical(
-                    self, 
+                    self,
                     "Connection Error",
                     f"Cannot connect to backend. Make sure Flask is running:\npython app/app.py"
                 )
@@ -457,7 +404,7 @@ def main():
     app = QApplication(sys.argv)
     window = FilmLibraryApp()
     window.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
 
 if __name__ == "__main__":
