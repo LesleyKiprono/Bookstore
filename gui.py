@@ -33,75 +33,84 @@ class FilmLibraryApp(QMainWindow):
         
     def get_stylesheet(self):
         return """
-            /* Global background and text color: ensure readable black text */
+            /* Warm brown theme */
             QMainWindow {
-                background-color: #f0f0f0;
-                color: #111;
+                background-color: #FBF5F0; /* warm cream */
+                color: #5a341a; /* warmer brown text */
+                font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
             }
             QWidget, QTableWidget, QTableWidget::item, QLabel, QLineEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QListWidget, QTabBar, QTabWidget {
-                color: #111;
+                color: #5a341a;
+                background-color: transparent;
+                font-size: 12px;
             }
             QTabWidget::pane {
-                border: 1px solid #ddd;
+                border: 1px solid #e6d7c8;
+                background: #fffaf6;
             }
             QTabBar::tab {
-                background-color: #e0e0e0;
-                color: #333;
-                padding: 5px 20px;
-                border: 1px solid #999;
+                background-color: #E8D6C4; /* light tan */
+                color: #4a2f1f; /* brown */
+                padding: 6px 20px;
+                border: 1px solid #d1bfa8;
+                border-radius: 6px;
             }
             QTabBar::tab:selected {
-                background-color: #667eea;
-                color: white;
+                background-color: #A67C52; /* warm brown */
+                color: #fffbe8;
             }
             QPushButton {
-                background-color: #667eea;
+                background-color: #8B5E3C; /* brown */
                 color: white;
                 border: none;
-                padding: 8px 16px;
-                border-radius: 4px;
+                padding: 8px 14px;
+                border-radius: 6px;
                 font-weight: bold;
             }
             QPushButton:hover {
-                background-color: #764ba2;
+                background-color: #A66B44; /* lighter brown */
             }
             QPushButton:pressed {
-                background-color: #5a6fd8;
+                background-color: #7A4F31; /* darker brown */
             }
             QPushButton#deleteBtn {
-                background-color: #ff6b6b;
+                background-color: #c94b3c; /* warm red for delete */
             }
             QPushButton#deleteBtn:hover {
-                background-color: #ff5252;
+                background-color: #b83a2a;
             }
             QTableWidget {
-                background-color: white;
-                gridline-color: #ddd;
-                border: 1px solid #ddd;
+                background-color: #fffdf8;
+                gridline-color: #efe1d3;
+                border: 1px solid #eadacb;
             }
             QTableWidget::item {
-                padding: 5px;
+                padding: 4px 6px;
+                font-size: 12px;
+                font-weight: 500;
             }
             QHeaderView::section {
-                background-color: #667eea;
+                background-color: #8B5E3C; /* brown header */
                 color: white;
-                padding: 5px;
+                padding: 6px;
                 border: none;
             }
             QLineEdit, QTextEdit, QSpinBox, QDoubleSpinBox {
-                border: 2px solid #ddd;
-                padding: 5px;
-                border-radius: 4px;
+                border: 2px solid #e5d5c6;
+                padding: 6px;
+                border-radius: 6px;
+                background: #fffdf8;
             }
             QLineEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus {
-                border: 2px solid #667eea;
+                border: 2px solid #A67C52; /* warm focus */
             }
             QLabel {
-                color: #333;
+                color: #2b1f15;
             }
             QListWidget {
-                border: 1px solid #ddd;
-                border-radius: 4px;
+                border: 1px solid #e6d7c8;
+                border-radius: 6px;
+                background: #fffdf8;
             }
         """
     
