@@ -40,6 +40,7 @@ class FilmLibraryApp(QMainWindow):
             }
             QWidget, QTableWidget, QTableWidget::item, QLabel, QLineEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QListWidget, QTabBar, QTabWidget {
                 color: #111;
+                font-family: 'Times New Roman', Times, serif;
             }
             QTabWidget::pane {
                 border: 1px solid #ddd;
@@ -215,6 +216,12 @@ class FilmLibraryApp(QMainWindow):
         self.rating_input.setMaximum(10.0)
         self.rating_input.setSingleStep(0.1)
         form_layout.addRow("Rating (0-10):", self.rating_input)
+
+        # Summary (brief)
+        self.summary_input = QTextEdit()
+        self.summary_input.setMaximumHeight(80)
+        self.summary_input.setPlaceholderText("Brief summary / synopsis (optional)")
+        form_layout.addRow("Summary:", self.summary_input)
         
         # Genres
         genres_layout = QHBoxLayout()
@@ -331,7 +338,8 @@ class FilmLibraryApp(QMainWindow):
         <b>Year:</b> {self.selected_film['year']}<br>
         <b>Duration:</b> {self.selected_film['duration']} minutes<br>
         <b>Rating:</b> {self.selected_film['rating']}/10<br>
-        <b>Genres:</b> {', '.join(self.selected_film.get('genre', []))}
+        <b>Genres:</b> {', '.join(self.selected_film.get('genre', []))}<br>
+        <b>Summary:</b> {self.selected_film.get('summary', '')}
         """
         
         self.details_text.setHtml(details)
@@ -355,6 +363,7 @@ class FilmLibraryApp(QMainWindow):
             "duration": self.duration_input.value(),
             "rating": self.rating_input.value(),
             "genre": genres,
+            "summary": self.summary_input.toPlainText().strip(),
         }
         
         
@@ -393,6 +402,7 @@ class FilmLibraryApp(QMainWindow):
         self.rating_input.setValue(0)
         self.genres_list.clear()
         self.genre_input.clear()
+        self.summary_input.clear()
         
     
     def delete_film(self):
@@ -432,6 +442,10 @@ class FilmLibraryApp(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
+    # Set the application-wide font to Times New Roman for a consistent look
+    default_font = QFont("Times New Roman")
+    default_font.setPointSize(10)
+    app.setFont(default_font)
     window = FilmLibraryApp()
     window.show()
     sys.exit(app.exec())

@@ -23,7 +23,8 @@ DEFAULT_FILMS = [
         "year": 1994,
         "genre": ["Drama"],
         "rating": 9.3,
-        "duration": 142
+        "duration": 142,
+        "summary": "Two imprisoned men bond over a number of years, finding solace and eventual redemption."
     },
     {
         "id": 2,
@@ -32,7 +33,8 @@ DEFAULT_FILMS = [
         "year": 1972,
         "genre": ["Crime", "Drama"],
         "rating": 9.2,
-        "duration": 175
+        "duration": 175,
+        "summary": "The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son."
     },
     {
         "id": 3,
@@ -41,7 +43,8 @@ DEFAULT_FILMS = [
         "year": 2008,
         "genre": ["Action", "Crime", "Drama"],
         "rating": 9.0,
-        "duration": 152
+        "duration": 152,
+        "summary": "Batman must accept one of the greatest psychological and physical tests when the Joker wreaks havoc on Gotham."
     }
 ]
 
@@ -54,7 +57,8 @@ ADDITIONAL_DEFAULTS = [
         "year": 2019,
         "genre": ["Crime", "Drama"],
         "rating": 8.4,
-        "duration": 122
+        "duration": 122,
+        "summary": "An exploration of a man disregarded by society who transforms into the criminal mastermind known as the Joker."
     },
     {
         "id": 5,
@@ -63,7 +67,8 @@ ADDITIONAL_DEFAULTS = [
         "year": 2012,
         "genre": ["Sci-Fi", "Thriller"],
         "rating": 6.9,
-        "duration": 84
+        "duration": 84,
+        "summary": "Three high-school friends gain telekinetic abilities and face the consequences of power and responsibility."
     },
     {
         "id": 6,
@@ -72,7 +77,8 @@ ADDITIONAL_DEFAULTS = [
         "year": 2014,
         "genre": ["Drama", "Music"],
         "rating": 8.5,
-        "duration": 106
+        "duration": 106,
+        "summary": "A young drummer enrolls at a music conservatory where his instructor pushes him to the brink of his ability."
     },
     {
         "id": 7,
@@ -81,7 +87,8 @@ ADDITIONAL_DEFAULTS = [
         "year": 2018,
         "genre": ["Sci-Fi", "Action"],
         "rating": 4.9,
-        "duration": 105
+        "duration": 105,
+        "summary": "Teens with mysterious powers struggle against a world that fears them and a government that wants control."
     },
     {
         "id": 8,
@@ -90,7 +97,8 @@ ADDITIONAL_DEFAULTS = [
         "year": 1976,
         "genre": ["Crime", "Drama"],
         "rating": 8.3,
-        "duration": 114
+        "duration": 114,
+        "summary": "A mentally unstable veteran works as a nighttime taxi driver in New York City, descending into obsession."
     }
 ]
 
@@ -170,7 +178,8 @@ def create_film():
         'year': data.get('year', 0),
         'genre': data.get('genre', []),
         'rating': data.get('rating', 0),
-        'duration': data.get('duration', 0)
+        'duration': data.get('duration', 0),
+        'summary': data.get('summary', '')
     }
     films.append(film)
     save_films(films)

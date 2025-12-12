@@ -8,7 +8,8 @@
       "Drama"
     ],
     "rating": 9.3,
-    "duration": 142
+    "duration": 142,
+    "summary": "Two imprisoned men bond over a number of years, finding solace and eventual redemption."
   },
   {
     "id": 2,
@@ -20,7 +21,8 @@
       "Drama"
     ],
     "rating": 9.2,
-    "duration": 175
+    "duration": 175,
+    "summary": "The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant son."
   },
   {
     "id": 3,
@@ -33,7 +35,8 @@
       "Drama"
     ],
     "rating": 9.0,
-    "duration": 152
+    "duration": 152,
+    "summary": "Batman faces the Joker, who plunges Gotham into chaos and challenges moral boundaries."
   },
   {
     "id": 4,
@@ -45,7 +48,8 @@
       "Drama"
     ],
     "rating": 8.4,
-    "duration": 122
+    "duration": 122,
+    "summary": "An exploration of a man disregarded by society who transforms into the criminal mastermind known as the Joker."
   },
   {
     "id": 5,
@@ -57,7 +61,8 @@
       "Thriller"
     ],
     "rating": 6.9,
-    "duration": 84
+    "duration": 84,
+    "summary": "Three friends gain telekinetic abilities and face the consequences of power."
   },
   {
     "id": 6,
@@ -69,7 +74,8 @@
       "Music"
     ],
     "rating": 8.5,
-    "duration": 106
+    "duration": 106,
+    "summary": "A young drummer pushes himself under an abusive mentor to become the best."
   },
   {
     "id": 7,
@@ -81,7 +87,8 @@
       "Action"
     ],
     "rating": 4.9,
-    "duration": 105
+    "duration": 105,
+    "summary": "Teens with mysterious powers struggle against a world that fears them."
   },
   {
     "id": 8,
@@ -93,6 +100,7 @@
       "Drama"
     ],
     "rating": 8.3,
-    "duration": 114
+    "duration": 114,
+    "summary": "A mentally unstable veteran takes to the night streets of NYC, spiraling into obsession."
   }
 ]
