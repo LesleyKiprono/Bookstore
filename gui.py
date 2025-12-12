@@ -2,6 +2,8 @@ import sys
 import requests
 import json
 import time
+import os
+import subprocess
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QTableWidget, QTableWidgetItem, QLabel,
@@ -12,7 +14,7 @@ from PySide6.QtCore import Qt, QThread, Signal, QTimer
 from PySide6.QtGui import QFont
 
 # API Configuration
-API_BASE_URL = "http://localhost:5000/api"
+API_BASE_URL = "http://127.0.0.1:5000/api"
 MAX_RETRIES = 3
 RETRY_DELAY = 1
 
@@ -31,8 +33,13 @@ class FilmLibraryApp(QMainWindow):
         
     def get_stylesheet(self):
         return """
+            /* Global background and text color: ensure readable black text */
             QMainWindow {
                 background-color: #f0f0f0;
+                color: #111;
+            }
+            QWidget, QTableWidget, QTableWidget::item, QLabel, QLineEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QListWidget, QTabBar, QTabWidget {
+                color: #111;
             }
             QTabWidget::pane {
                 border: 1px solid #ddd;
@@ -134,7 +141,10 @@ class FilmLibraryApp(QMainWindow):
         controls_layout = QHBoxLayout()
         refresh_btn = QPushButton("🔄 Refresh")
         refresh_btn.clicked.connect(self.load_films)
+        start_backend_btn = QPushButton("▶️ Start Backend")
+        start_backend_btn.clicked.connect(self.start_backend)
         controls_layout.addWidget(refresh_btn)
+        controls_layout.addWidget(start_backend_btn)
         controls_layout.addStretch()
         
         layout.addLayout(controls_layout)
@@ -259,12 +269,35 @@ class FilmLibraryApp(QMainWindow):
                 if attempt < MAX_RETRIES - 1:
                     time.sleep(RETRY_DELAY)
                     continue
+                # Offer clearer instructions and a way to start backend
                 QMessageBox.critical(
                     self,
                     "Connection Error",
-                    f"Cannot connect to backend at {API_BASE_URL}\n\nMake sure to run: python app/app.py"
+                    f"Cannot connect to backend at {API_BASE_URL}\n\nStart the backend first (recommended):\npython app/app.py\n\nOr click 'Start Backend' to launch it from this GUI."
                 )
                 return
+
+    def start_backend(self):
+        """Attempt to start the Flask backend as a detached process using the same Python interpreter.
+        This will create a background process and then retry loading films after a short delay.
+        """
+        try:
+            if getattr(self, '_backend_started', False):
+                QMessageBox.information(self, 'Backend', 'Backend already started (or attempted).')
+                return
+
+            python_exe = sys.executable or 'python'
+            backend_path = os.path.join(os.getcwd(), 'app', 'app.py')
+            # Creation flags to detach process on Windows
+            creationflags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+            logfile = open(os.path.join(os.getcwd(), 'backend_gui.log'), 'a', encoding='utf-8')
+            subprocess.Popen([python_exe, backend_path], stdout=logfile, stderr=logfile, cwd=os.getcwd(), creationflags=creationflags)
+            self._backend_started = True
+            # Give the backend a moment to start, then retry loading films
+            QTimer.singleShot(1500, self.load_films)
+            QMessageBox.information(self, 'Backend', 'Attempted to start backend; retrying connection...')
+        except Exception as e:
+            QMessageBox.critical(self, 'Backend Error', f'Failed to start backend: {e}')
     
     def display_films(self):
         self.films_table.setRowCount(0)
