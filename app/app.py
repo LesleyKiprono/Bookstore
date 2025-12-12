@@ -23,9 +23,7 @@ DEFAULT_FILMS = [
         "year": 1994,
         "genre": ["Drama"],
         "rating": 9.3,
-        "description": "Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.",
-        "duration": 142,
-        "cast": ["Tim Robbins", "Morgan Freeman"]
+        "duration": 142
     },
     {
         "id": 2,
@@ -34,9 +32,7 @@ DEFAULT_FILMS = [
         "year": 1972,
         "genre": ["Crime", "Drama"],
         "rating": 9.2,
-        "description": "The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant youngest son.",
-        "duration": 175,
-        "cast": ["Marlon Brando", "Al Pacino"]
+        "duration": 175
     },
     {
         "id": 3,
@@ -45,11 +41,61 @@ DEFAULT_FILMS = [
         "year": 2008,
         "genre": ["Action", "Crime", "Drama"],
         "rating": 9.0,
-        "description": "When the menace known as the Joker wreaks havoc on Gotham, Batman must accept one of the greatest tests.",
-        "duration": 152,
-        "cast": ["Christian Bale", "Heath Ledger"]
+        "duration": 152
     }
 ]
+
+# Additional seeded films requested by the user
+ADDITIONAL_DEFAULTS = [
+    {
+        "id": 4,
+        "title": "Joker",
+        "director": "Todd Phillips",
+        "year": 2019,
+        "genre": ["Crime", "Drama"],
+        "rating": 8.4,
+        "duration": 122
+    },
+    {
+        "id": 5,
+        "title": "Chronicle",
+        "director": "Josh Trank",
+        "year": 2012,
+        "genre": ["Sci-Fi", "Thriller"],
+        "rating": 6.9,
+        "duration": 84
+    },
+    {
+        "id": 6,
+        "title": "Whiplash",
+        "director": "Damien Chazelle",
+        "year": 2014,
+        "genre": ["Drama", "Music"],
+        "rating": 8.5,
+        "duration": 106
+    },
+    {
+        "id": 7,
+        "title": "The Darkest Minds",
+        "director": "Jennifer Yuh Nelson",
+        "year": 2018,
+        "genre": ["Sci-Fi", "Action"],
+        "rating": 4.9,
+        "duration": 105
+    },
+    {
+        "id": 8,
+        "title": "Taxi Driver",
+        "director": "Martin Scorsese",
+        "year": 1976,
+        "genre": ["Crime", "Drama"],
+        "rating": 8.3,
+        "duration": 114
+    }
+]
+
+# Combine defaults so first-run writes include the additional films
+DEFAULT_FILMS = DEFAULT_FILMS + ADDITIONAL_DEFAULTS
 
 
 def load_films():
@@ -124,9 +170,7 @@ def create_film():
         'year': data.get('year', 0),
         'genre': data.get('genre', []),
         'rating': data.get('rating', 0),
-        'description': data.get('description', ''),
-        'duration': data.get('duration', 0),
-        'cast': data.get('cast', [])
+        'duration': data.get('duration', 0)
     }
     films.append(film)
     save_films(films)

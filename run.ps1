@@ -17,10 +17,10 @@ try {
 
 # Check and install dependencies
 Write-Host "[1/3] Checking dependencies..." -ForegroundColor Yellow
-$hasDeps = python -c "import flask, PyQt5, requests" 2>$null
+$hasDeps = python -c "import flask, PySide6, requests" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[2/3] Installing dependencies..." -ForegroundColor Yellow
-    pip install -r requirements.txt
+    python -m pip install -r requirements.txt
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[✗] Failed to install dependencies" -ForegroundColor Red
         pause
@@ -30,14 +30,14 @@ if ($LASTEXITCODE -ne 0) {
 
 # Start Flask backend in background
 Write-Host "[2/3] Starting Flask Backend on port 5000..." -ForegroundColor Yellow
-$backendProcess = Start-Process -NoNewWindow -FilePath python -ArgumentList "app/app.py" -PassThru
+$backendProcess = Start-Process -FilePath python -ArgumentList "app/app.py" -PassThru
 Write-Host "[✓] Backend started (PID: $($backendProcess.Id))" -ForegroundColor Green
 
-# Wait for backend to initialize
+# Wait briefly for backend to initialize
 Start-Sleep -Seconds 2
 
-# Start PyQt5 GUI
-Write-Host "[3/3] Starting PyQt5 GUI..." -ForegroundColor Yellow
+# Start GUI (PySide6)
+Write-Host "[3/3] Starting GUI..." -ForegroundColor Yellow
 try {
     python gui.py
 } catch {
@@ -51,4 +51,4 @@ try {
 }
 
 Write-Host ""
-Write-Host "Goodbye! 👋" -ForegroundColor Cyan
+Write-Host "Goodbye!" -ForegroundColor Cyan

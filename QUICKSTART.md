@@ -35,88 +35,68 @@ Wait for the message: `Running on http://127.0.0.1:5000`
 cd "c:\Users\Lesley\OneDrive\Documents\Bookstore"
 python gui.py
 ```
+# 🎬 Film Library - Quick Start Guide
 
-## ✅ Troubleshooting
+## Quick Start (Windows)
 
-### Issue: "ModuleNotFoundError: No module named 'PyQt5'"
-**Solution:** Install dependencies again
+1) Open PowerShell and change to the project folder:
+
 ```powershell
-pip install PyQt5 flask flask-cors requests
+cd "c:\Users\Lesley\OneDrive\Documents\Bookstore"
 ```
 
-### Issue: "Connection refused" error in GUI
-**Solution:** Make sure Flask backend is running in another terminal
+2) (Optional but recommended) Create and activate a virtual environment:
+
 ```powershell
-python app/app.py
+python -m venv .venv
+. .\.venv\Scripts\Activate.ps1
 ```
 
-### Issue: "Port 5000 already in use"
-**Solution 1:** Kill the process using port 5000
+3) Install dependencies:
+
 ```powershell
-netstat -ano | findstr :5000
-taskkill /PID <PID> /F
+python -m pip install -r requirements.txt
 ```
 
-**Solution 2:** Change port in `app/app.py` (last line):
-```python
-app.run(debug=True, port=5001)
-```
-Then update `API_BASE_URL` in `gui.py` to use port 5001
+4) Start the backend (keep this terminal open):
 
-### Issue: GUI window doesn't open
-**Solution:** Check Python installation
 ```powershell
-python --version
-python -c "import PyQt5; print(PyQt5.__version__)"
+python app\app.py
 ```
 
-### Issue: Films don't load in the GUI
-**Solution:** 
-1. Check backend is running (look for Flask output in terminal)
-2. Wait a few seconds and click "Refresh" button in the GUI
-3. Check network connectivity
+5) Start the GUI in a second terminal:
 
-## 🎯 Features
-
-Once running, you can:
-- **Browse Films**: See all 8 pre-loaded films in a table
-- **View Details**: Click any film to see full information
-- **Add Films**: Use the "Add New Film" tab to add new movies
-  - Title and Director are required
-  - Add multiple genres and cast members
-  - Set year, duration, rating, and description
-- **Delete Films**: Select a film and click "Delete Selected Film"
-- **Refresh**: Click "Refresh" to reload films from backend
-
-## 📋 System Requirements
-
-- Python 3.7 or higher
-- Windows 7 or later
-- ~200MB free disk space
-- Internet connection not required (runs locally)
-
-## 🔧 Architecture
-
-```
-Flask Backend (http://localhost:5000)
-    ↓ API Calls
-PyQt5 GUI (Desktop Application)
-    ↓ User Interface
-    [Browse Films] [Add New Film] Tabs
-    [Table View] [Details Panel] [Action Buttons]
+```powershell
+python gui.py
 ```
 
-## 📞 Support
+The GUI connects to `http://127.0.0.1:5000` by default.
 
-If you encounter issues:
-1. Check that Python is installed and in your PATH
-2. Verify all dependencies are installed
-3. Make sure Flask backend is running before GUI
-4. Look at the error messages in the terminals
-5. Check the file structure:
-   - `gui.py` - GUI application
-   - `app/app.py` - Flask backend
-   - `requirements.txt` - Python dependencies
-   - `run.ps1` or `run.bat` - Startup scripts
+## Run script shortcuts
 
-Enjoy managing your film library! 🎬✨
+- PowerShell: `.\run.ps1`
+- Batch: `run.bat`
+
+## Troubleshooting
+
+- ModuleNotFoundError for `PySide6`:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+- GUI won't open:
+
+```powershell
+python -c "import PySide6; print(PySide6.__version__)"
+```
+
+- Backend connection errors in GUI:
+  - Ensure `app\app.py` is running and listening on port 5000.
+  - Click "Refresh" in the GUI.
+
+## Notes
+
+- The project persists films to `data/films.json`.
+- The GUI fields are: Title, Director, Year, Duration, Rating, Genres.
+- The `cast` and `description` fields were removed (film-only simplified model).

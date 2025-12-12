@@ -245,9 +245,6 @@ class FilmLibraryApp(QMainWindow):
             self.genres_list.addItem(genre)
             self.genre_input.clear()
     
-    def add_cast(self):
-        # removed: cast input handling (film-only)
-        return
     
     def load_films(self):
         """Load films with retry logic"""

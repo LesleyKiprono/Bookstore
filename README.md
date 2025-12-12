@@ -1,63 +1,54 @@
 # 🎬 Film Library - Desktop Application
 
-A full-stack application for managing and browsing film metadata with a Python Flask REST API backend and a PyQt5 desktop GUI frontend.
+A full-stack application for managing and browsing film metadata with a Python Flask REST API backend and a PySide6 desktop GUI frontend.
 
 ## Features
 
-✨ **GUI Frontend (PyQt5)**
+✨ **GUI Frontend (PySide6)**
 - Modern desktop application with tabbed interface
 - Browse films in an organized table view
-- Detailed film information panel (director, year, genres, cast, rating, description)
-- Add new films with comprehensive metadata form
+- Detailed film information panel (director, year, genres, rating)
+- Add new films with a simple form (title, director, year, duration, rating, genres)
 - Delete films from the library
-- Real-time data synchronization with backend
-- Beautiful styled interface with purple/blue theme
+- Networked desktop client that talks to the local Flask backend
+- Styled interface with purple/blue theme
 
 🔧 **Backend (Flask REST API)**
 - RESTful API built with Python Flask
-- Complete CRUD operations for films
-- Pre-populated with 8 classic films
+- CRUD operations for films (list, get, create, delete)
+- Pre-populated seed data on first run and persistent JSON storage at `data/films.json`
 - CORS enabled for requests
 - Genre-based filtering
-- In-memory data storage (upgradeable to database)
 
 ## Pre-populated Films
 
-The database comes with 8 classic films:
-1. The Shawshank Redemption (1994)
-2. The Godfather (1972)
-3. The Dark Knight (2008)
-4. Pulp Fiction (1994)
-5. Forrest Gump (1994)
-6. Inception (2010)
-7. The Matrix (1999)
-8. Interstellar (2014)
+The application will seed a small set of films on first run and persist all changes to `data/films.json`.
 
 ## Installation & Setup
 
 ### Prerequisites
-- Python 3.7 or higher
+- Python 3.8 or higher (3.13 confirmed working in the project venv)
 - pip (Python package manager)
 
-### Quick Start (2 Steps)
+### Quick Start
 
-1. Install dependencies:
+1. Install dependencies (preferably inside a virtual environment):
 ```powershell
 cd "c:\Users\Lesley\OneDrive\Documents\Bookstore"
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-2. Run the application (opens both backend and GUI):
+2. Start the backend (keep this terminal open):
+```powershell
+python app\app.py
+```
+
+3. Start the GUI in a second terminal:
 ```powershell
 python gui.py
 ```
 
-Then in another terminal, start the Flask backend:
-```powershell
-python app/app.py
-```
-
-The GUI will connect to the backend automatically!
+The GUI will connect to `http://127.0.0.1:5000` by default.
 
 ### Running Separately
 
@@ -68,7 +59,7 @@ python app.py
 ```
 Backend will run on: `http://localhost:5000`
 
-**Terminal 2 - PyQt5 GUI:**
+**Terminal 2 - GUI:**
 ```powershell
 python gui.py
 ```
@@ -77,35 +68,21 @@ GUI window opens immediately
 ## Usage
 
 ### Browsing Films
-- The home page displays all available films in a grid
-- Click on any film card to view detailed information
-- Each card shows the title, director, year, rating, and genres
+- The main table lists all films with ID, Title, Director, Year, Rating, and Genres.
+- Select a film to view details in the details panel.
 
 ### Viewing Film Details
-- Click a film card to see the full details panel on the right
-- View complete information including:
-  - Full description
-  - Cast members
-  - Duration and rating
-  - All genres
+- The details panel shows Title, Director, Year, Duration, Rating, and Genres.
 
 ### Adding a New Film
-1. Click the "+ Add New Film" button at the top
-2. Fill in the film information:
-   - Title (required)
-   - Director (required)
-   - Year
-   - Duration (in minutes)
-   - Rating (0-10)
-   - Description
-   - Genres (add multiple by clicking "Add")
-   - Cast members (add multiple by clicking "Add")
-3. Click "Add Film" to save
+1. Open the "Add New Film" tab
+2. Fill in the fields (Title and Director are required)
+3. Add one or more genres with the "Add Genre" button
+4. Click the "Add Film to Library" button to save
 
 ### Deleting a Film
-1. Select a film by clicking on it
-2. In the detail panel, click "Delete Film"
-3. Confirm the deletion
+1. Select a film in the table
+2. Click "Delete Selected Film" and confirm
 
 ## API Endpoints
 
@@ -136,9 +113,7 @@ Body: {
   year: number,
   genre: array,
   rating: number,
-  description: string,
-  duration: number,
-  cast: array
+  duration: number
 }
 Response: Created film object with ID
 ```
@@ -162,15 +137,17 @@ Response: Deleted film object
 Bookstore/
 ├── requirements.txt              (Python dependencies)
 ├── README.md
-├── gui.py                        (PyQt5 Desktop Application)
+├── gui.py                        (PySide6 Desktop Application)
+├── data/
+│   └── films.json                (JSON persistence for films)
 └── app/
-    └── app.py                    (Flask REST API Backend)
+  └── app.py                    (Flask REST API Backend)
 ```
 
 ## Technology Stack
 
 **Frontend:**
-- PyQt5 (Desktop GUI framework)
+- PySide6 (Desktop GUI framework)
 - Python 3
 - Requests library (HTTP client)
 
@@ -178,7 +155,7 @@ Bookstore/
 - Python 3
 - Flask (web framework)
 - Flask-CORS (cross-origin support)
-- In-memory storage
+- JSON file persistence (`data/films.json`)
 
 ## Styling
 
@@ -211,9 +188,7 @@ The application features:
 ### Add New Film Tab
 - **Title & Director**: Required fields for every film
 - **Year, Duration, Rating**: Numeric inputs
-- **Description**: Multi-line text for film synopsis
 - **Genres**: Add multiple genres (Drama, Action, Sci-Fi, etc.)
-- **Cast**: Add multiple actors
 - **Submit**: Add the film to the library with one click
 
 ## Troubleshooting
@@ -223,10 +198,12 @@ The application features:
 - Check that port 5000 is not in use
 - Wait a moment for the backend to start
 
-### PyQt5 installation fails
+### If GUI dependencies fail to install
+Prefer using the provided `requirements.txt` which installs `PySide6`:
 ```powershell
-pip install PyQt5 --upgrade
+pip install -r requirements.txt
 ```
+Note: building `PyQt5` on some systems can require Microsoft C++ build tools; `PySide6` usually provides prebuilt wheels for modern Python versions.
 
 ### Port 5000 already in use
 Edit `app/app.py` and change the port:
@@ -239,18 +216,18 @@ app.run(debug=True, port=5001)
 - Reinstall dependencies: `pip install -r requirements.txt`
 
 ### GUI crashes or won't open
-- Try updating PyQt5: `pip install --upgrade PyQt5`
+- Verify `PySide6` is installed: `pip install -r requirements.txt`
 - Ensure requests library is installed: `pip install requests`
 
 ## Usage Guide
 
 1. **Start Backend**: Run `python app/app.py` in one terminal
 2. **Start GUI**: Run `python gui.py` in another terminal
-3. **Browse Films**: See all 8 pre-loaded films in the table
+3. **Browse Films**: See seeded films and any you add in the table
 4. **View Details**: Click any film to see full information
 5. **Add Film**: Go to "Add New Film" tab and fill the form
 6. **Delete Film**: Select a film and click "Delete Selected Film"
-7. **Add Genres/Cast**: Type in the field and click "Add" button
+7. **Add Genres**: Type in the field and click "Add" button
 
 ## License
 
