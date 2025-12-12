@@ -36,18 +36,21 @@ class FilmLibraryApp(QMainWindow):
             /* Warm brown theme */
             QMainWindow {
                 background-color: #FBF5F0; /* warm cream */
-                color: #5a341a; /* warmer brown text */
-                font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+                color: #5a341a; /* warm brown text */
             }
             QWidget, QTableWidget, QTableWidget::item, QLabel, QLineEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QListWidget, QTabBar, QTabWidget {
-<<<<<<< HEAD
-                color: #111;
-                font-family: 'Times New Roman', Times, serif;
-=======
                 color: #5a341a;
                 background-color: transparent;
                 font-size: 12px;
->>>>>>> colour-shift
+            }
+            /* Title label specific style */
+            QLabel#appTitle {
+                background-color: #D9BFA6; /* soft warm tan */
+                color: #3a2316;
+                padding: 10px 12px;
+                border-radius: 8px;
+                margin-bottom: 6px;
+                font-weight: bold;
             }
             QTabWidget::pane {
                 border: 1px solid #e6d7c8;
@@ -131,6 +134,8 @@ class FilmLibraryApp(QMainWindow):
         title_font.setPointSize(16)
         title_font.setBold(True)
         title.setFont(title_font)
+        title.setObjectName("appTitle")
+        title.setAlignment(Qt.AlignCenter)
         main_layout.addWidget(title)
         
         # Tab Widget
