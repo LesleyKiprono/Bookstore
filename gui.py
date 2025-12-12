@@ -41,7 +41,7 @@ class FilmLibraryApp(QMainWindow):
             QWidget, QTableWidget, QTableWidget::item, QLabel, QLineEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QListWidget, QTabBar, QTabWidget {
                 color: #5a341a;
                 background-color: transparent;
-                font-size: 12px;
+                font-size: 13px;
             }
             /* Title label specific style */
             QLabel#appTitle {
@@ -462,7 +462,7 @@ def main():
     app = QApplication(sys.argv)
     # Set the application-wide font to Times New Roman for a consistent look
     default_font = QFont("Times New Roman")
-    default_font.setPointSize(10)
+    default_font.setPointSize(11)
     app.setFont(default_font)
     window = FilmLibraryApp()
     window.show()
